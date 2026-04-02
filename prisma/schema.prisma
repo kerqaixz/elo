@@ -1,0 +1,49 @@
+// File: prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(STUDENT)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  courses      Course[] @relation("TeacherCourses")
+}
+
+model Course {
+  id          String     @id @default(cuid())
+  title       String
+  description String?
+  teacherId   String
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  teacher     User       @relation("TeacherCourses", fields: [teacherId], references: [id], onDelete: Cascade)
+  materials   Material[]
+}
+
+model Material {
+  id          String   @id @default(cuid())
+  courseId    String
+  title       String
+  contentType String
+  fileUrl     String?
+  createdAt   DateTime @default(now())
+
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+}
